@@ -14,10 +14,14 @@ COMMON_OBJS := $(CORE_SRCS:.c=.o) $(HAFSA_SRCS:.c=.o)
 
 EXP3_BIN    := exp3_runner
 TEST_BIN    := test_hafsa
+SIM_BIN     := simulator
 
-.PHONY: all test exp3 parse-demo clean
+.PHONY: all test exp3 parse-demo clean deneyler deney1 deney2 deney3 deney4 deney5
 
-all: $(EXP3_BIN) $(TEST_BIN)
+all: $(SIM_BIN) $(EXP3_BIN) $(TEST_BIN)
+
+$(SIM_BIN): $(COMMON_OBJS) src/main.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(EXP3_BIN): $(COMMON_OBJS) src/exp3_runner.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
@@ -41,4 +45,12 @@ parse-demo: $(EXP3_BIN)
 	./$(EXP3_BIN) --parse configs/sample_valid.cfg
 
 clean:
-	rm -f $(COMMON_OBJS) src/exp3_runner.o tests/test_hafsa.o $(EXP3_BIN) $(TEST_BIN)
+	rm -f $(COMMON_OBJS) src/exp3_runner.o src/main.o tests/test_hafsa.o $(SIM_BIN) $(EXP3_BIN) $(TEST_BIN)
+
+# Kişi 3: 5 deney (her biri 60 sn). Tam çıktı logs/deneyN.txt dosyasına yazılır.
+deney1 deney2 deney3 deney4 deney5: $(SIM_BIN)
+	@mkdir -p logs
+	./$(SIM_BIN) configs/$@.cfg > logs/$@.txt
+	@sed -n '/PERFORMANS OZETI/,$$p' logs/$@.txt
+
+deneyler: deney1 deney2 deney3 deney4 deney5
